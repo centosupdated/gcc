@@ -75,7 +75,7 @@
 Summary: Various compilers (C, C++, Objective-C, Java, ...)
 Name: gcc
 Version: %{gcc_version}
-Release: %{gcc_release}%{?dist}
+Release: %{gcc_release}.2%{?dist}
 # libgcc, libgfortran, libmudflap, libgomp, libstdc++ and crtstuff have
 # GCC Runtime Exception.
 License: GPLv3+ and GPLv3+ with exceptions and GPLv2+ with exceptions and LGPLv2+ and BSD
@@ -211,6 +211,8 @@ Patch21: gcc48-pr57896.patch
 Patch22: gcc48-pr60272.patch
 Patch23: gcc48-pr60233.patch
 Patch24: gcc48-pr60274.patch
+Patch25: gcc48-rh1121077.patch
+Patch26: gcc48-pr61801.patch
 
 Patch1000: fastjar-0.97-segfault.patch
 Patch1001: fastjar-0.97-len1.patch
@@ -780,6 +782,8 @@ rm -f libgo/go/crypto/elliptic/p224{,_test}.go
 %patch22 -p0 -b .pr60272~
 %patch23 -p0 -b .pr60233~
 %patch24 -p0 -b .pr60274~
+%patch25 -p0 -b .rh1121077~
+%patch26 -p0 -b .pr61801~
 
 %if 0%{?_enable_debug_packages}
 cat > split-debuginfo.sh <<\EOF
@@ -3052,6 +3056,15 @@ fi
 %{_prefix}/libexec/gcc/%{gcc_target_platform}/%{gcc_version}/plugin
 
 %changelog
+* Wed Aug  6 2014 Jakub Jelinek <jakub@redhat.com> 4.8.2-16.2
+- backport two further OpenMP 4.0 libgomp tasking fixes (#1121077)
+- fix scheduler wrong-code with DEBUG_INSNs containing volatile ASM_OPERANDS
+  (#1127120, PR rtl-optimization/61801)
+
+* Fri Jul 18 2014 Jakub Jelinek <jakub@redhat.com> 4.8.2-16.1
+- backport OpenMP 4.0 support to libgomp (library only; #1121077,
+  PR libgomp/58691)
+
 * Mon Mar  3 2014 Jakub Jelinek <jakub@redhat.com> 4.8.2-16
 - fix up compare_exchange_* in libatomic too (PR c++/60272)
 
