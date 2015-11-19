@@ -1,8 +1,8 @@
-%global DATE 20140911
-%global SVNREV 215159
+%global DATE 20150702
+%global SVNREV 225304
 # Note, gcc_release must be integer, if you want to add suffixes to
 # %{release}, append them after %{gcc_release} on Release: line.
-%global gcc_release 9
+%global gcc_release 4
 %global _unpackaged_files_terminate_build 0
 %global _performance_build 1
 %global multilib_64_archs sparc64 ppc64 ppc64p7 s390x x86_64
@@ -76,9 +76,9 @@ Name: gcc
 %if 0%{?rhel} == 7
 %global gcc_version 4.8.2
 %else
-%global gcc_version 4.8.3
+%global gcc_version 4.8.5
 %endif
-Version: 4.8.3
+Version: 4.8.5
 Release: %{gcc_release}%{?dist}
 %if "%{version}" != "%{gcc_version}"
 %define gcc_provides %{gcc_version}-16%{?dist}
@@ -210,17 +210,14 @@ Patch10: gcc48-pr38757.patch
 Patch11: gcc48-libstdc++-docs.patch
 Patch12: gcc48-no-add-needed.patch
 Patch13: gcc48-pr56564.patch
-Patch14: gcc48-pr56493.patch
-Patch15: gcc48-color-auto.patch
-Patch16: gcc48-pr28865.patch
-Patch17: gcc48-libgo-p224.patch
-Patch18: gcc48-pr60010.patch
-Patch19: gcc48-aarch64-ada.patch
-Patch20: gcc48-aarch64-async-unw-tables.patch
-Patch21: gcc48-aarch64-unwind-opt.patch
-Patch22: gcc48-pr63341.patch
-Patch23: gcc48-pr63284.patch
-Patch24: gcc48-test-compat-Wno-abi.patch
+Patch14: gcc48-color-auto.patch
+Patch15: gcc48-pr28865.patch
+Patch16: gcc48-libgo-p224.patch
+Patch17: gcc48-pr60010.patch
+Patch18: gcc48-aarch64-ada.patch
+Patch19: gcc48-aarch64-async-unw-tables.patch
+Patch20: gcc48-aarch64-unwind-opt.patch
+Patch21: gcc48-rh1243366.patch
 
 Patch1000: fastjar-0.97-segfault.patch
 Patch1001: fastjar-0.97-len1.patch
@@ -906,22 +903,19 @@ package or when debugging this package.
 %endif
 %patch12 -p0 -b .no-add-needed~
 %patch13 -p0 -b .pr56564~
-%patch14 -p0 -b .pr56493~
 %if 0%{?fedora} >= 20 || 0%{?rhel} >= 7
-%patch15 -p0 -b .color-auto~
+%patch14 -p0 -b .color-auto~
 %endif
-%patch16 -p0 -b .pr28865~
-%patch17 -p0 -b .libgo-p224~
+%patch15 -p0 -b .pr28865~
+%patch16 -p0 -b .libgo-p224~
 rm -f libgo/go/crypto/elliptic/p224{,_test}.go
-%patch18 -p0 -b .pr60010~
+%patch17 -p0 -b .pr60010~
 %ifarch aarch64
-%patch19 -p0 -b .aarch64-ada~
+%patch18 -p0 -b .aarch64-ada~
 %endif
-%patch20 -p0 -b .aarch64-async-unw-tables~
-%patch21 -p0 -b .aarch64-unwind-opt~
-%patch22 -p0 -b .pr63341~
-%patch23 -p0 -b .pr63284~
-%patch24 -p0 -b .test-compat-Wno-abi~
+%patch19 -p0 -b .aarch64-async-unw-tables~
+%patch20 -p0 -b .aarch64-unwind-opt~
+%patch21 -p0 -b .rh1243366~
 
 %if 0%{?_enable_debug_packages}
 cat > split-debuginfo.sh <<\EOF
@@ -992,7 +986,7 @@ tar xjf %{SOURCE10}
 
 %patch1200 -p0 -b .cloog-ppc64le-config~
 
-sed -i -e 's/4\.8\.4/4.8.3/' gcc/BASE-VER
+sed -i -e 's/4\.8\.5/4.8.5/' gcc/BASE-VER
 echo 'Red Hat %{version}-%{gcc_release}' > gcc/DEV-PHASE
 
 %if 0%{?fedora} >= 16 || 0%{?rhel} >= 7
@@ -1223,7 +1217,7 @@ CC="$CC" CFLAGS="$OPT_FLAGS" \
 	--with-long-double-128 \
 %endif
 %ifarch ppc64le
-	--disable-multilib \
+	--enable-targets=powerpcle-linux --disable-multilib \
 %endif
 %ifarch sparc
 	--disable-linux-futex \
@@ -3363,8 +3357,72 @@ fi
 %{_prefix}/libexec/gcc/%{gcc_target_platform}/%{gcc_version}/plugin
 
 %changelog
+* Wed Jul 15 2015 Jakub Jelinek <jakub@redhat.com> 4.8.5-4
+- fix up basic_streambuf copy constructor and assignment operator
+  (#1243366)
+
+* Thu Jul  2 2015 Jakub Jelinek <jakub@redhat.com> 4.8.5-3
+- backport aarch64 crc enablement - -mcpu=generic+crc (#1179935)
+- rebuild against fixed binutils to fix up systemtap markers on aarch64
+  (#1238462)
+
+* Wed Jul  1 2015 Jakub Jelinek <jakub@redhat.com> 4.8.5-2
+- add --enable-targets=powerpcle-linux on ppc64le (#1237363)
+
+* Tue Jun 23 2015 Jakub Jelinek <jakub@redhat.com> 4.8.5-1
+- update from the 4.8 branch (#1230103)
+  - GCC 4.8.5 release
+  - fix -imacros handling (#1004526, PR c/57653)
+  - fix up IPA type handling (#1217267, PRs ipa/63551, ipa/64153)
+  - add PowerPC analyze swaps optimization pass (#1208103, #1200336)
+  - fix PowerPC vsx_extract_<mode>* patterns (#1206341)
+  - fix PowerPC -mcrypto handling (#1200335)
+  - Power8 unaligned vectorization improvements (#1199221, PR target/65456)
+  - PRs ada/47500, ada/63225, bootstrap/64213, c++/56710, c++/58624,
+	c++/63415, c++/63455, c++/64251, c++/64297, c++/64487, c++/65721,
+	c++/65727, c/52769, c/61553, c/64766, debug/63342, debug/65549,
+	fortran/56674, fortran/56867, fortran/57023, fortran/58813,
+	fortran/59016, fortran/59024, fortran/59488, fortran/60898,
+	fortran/61138, fortran/61407, fortran/63733, fortran/63744,
+	fortran/63938, fortran/64244, fortran/64528, fortran/65024,
+	gcov-profile/64634, inline-asm/63282, ipa/59626, ipa/63838,
+	libfortran/63589, libgfortran/59513, libgfortran/60956, libgomp/61200,
+	libstdc++/57440, libstdc++/59603, libstdc++/61947, libstdc++/63449,
+	libstdc++/63840, libstdc++/65279, libstdc++/65543, lto/65015,
+	lto/65193, middle-end/43631, middle-end/56917, middle-end/57748,
+	middle-end/58624, middle-end/59990, middle-end/63608,
+	middle-end/63665, middle-end/63704, middle-end/64067,
+	middle-end/64111, middle-end/64199, middle-end/64225,
+	middle-end/65409, middle-end/65680, middle-end/66133,
+	middle-end/66251, pch/65550, preprocessor/60436,
+	rtl-optimization/61058, rtl-optimization/63475,
+	rtl-optimization/63483, rtl-optimization/63659,
+	rtl-optimization/64037, rtl-optimization/64557, sanitizer/64265,
+	target/49423, target/52941, target/53988, target/55351, target/56846,
+	target/59593, target/60111, target/61413, target/62218, target/62642,
+	target/63335, target/63428, target/63673, target/63947, target/64113,
+	target/64115, target/64304, target/64358, target/64387, target/64409,
+	target/64452, target/64453, target/64479, target/64513, target/64579,
+	target/64580, target/64795, target/64882, target/64979, target/65138,
+	target/65163, target/65196, target/65286, target/65368, target/65787,
+	target/65849, target/66140, target/66148, target/66215, target/66275,
+	target/66470, target/66474, tree-optimization/59124,
+	tree-optimization/60656, tree-optimization/61634,
+	tree-optimization/61686, tree-optimization/61969,
+	tree-optimization/62031, tree-optimization/62167,
+	tree-optimization/63375, tree-optimization/63379,
+	tree-optimization/63551, tree-optimization/63593,
+	tree-optimization/63605, tree-optimization/63841,
+	tree-optimization/63844, tree-optimization/64269,
+	tree-optimization/64277, tree-optimization/64493,
+	tree-optimization/64495, tree-optimization/64563,
+	tree-optimization/65063, tree-optimization/65388,
+	tree-optimization/65518, tree-optimization/66123,
+	tree-optimization/66233, tree-optimization/66251,
+	tree-optimization/66272
+
 * Fri Nov 14 2014 Richard Henderson <rth@redhat.com> 4.8.3-9
-- Enable Ada for ppc64le (#1162196)
+- enable Ada for ppc64le (#1162196)
 
 * Fri Sep 26 2014 Jakub Jelinek <jakub@redhat.com> 4.8.3-8
 - fix PowerPC unaligned vectorization bug (#1146871,
