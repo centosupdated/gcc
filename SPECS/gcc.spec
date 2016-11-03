@@ -2,7 +2,7 @@
 %global SVNREV 225304
 # Note, gcc_release must be integer, if you want to add suffixes to
 # %{release}, append them after %{gcc_release} on Release: line.
-%global gcc_release 4
+%global gcc_release 11
 %global _unpackaged_files_terminate_build 0
 %global _performance_build 1
 %global multilib_64_archs sparc64 ppc64 ppc64p7 s390x x86_64
@@ -218,6 +218,21 @@ Patch18: gcc48-aarch64-ada.patch
 Patch19: gcc48-aarch64-async-unw-tables.patch
 Patch20: gcc48-aarch64-unwind-opt.patch
 Patch21: gcc48-rh1243366.patch
+Patch22: gcc48-rh1180633.patch
+Patch23: gcc48-rh1278872.patch
+Patch24: gcc48-pr67281.patch
+Patch25: gcc48-pr68680.patch
+Patch26: gcc48-rh1312436.patch
+Patch27: gcc48-pr53477.patch
+Patch28: gcc48-rh1296211.patch
+Patch29: gcc48-rh1304449.patch
+Patch30: gcc48-s390-z13.patch
+Patch31: gcc48-rh1312850.patch
+Patch32: gcc48-pr65142.patch
+Patch33: gcc48-pr52714.patch
+Patch34: gcc48-rh1344807.patch
+Patch35: gcc48-libgomp-20160715.patch
+Patch36: gcc48-pr63293.patch
 
 Patch1000: fastjar-0.97-segfault.patch
 Patch1001: fastjar-0.97-len1.patch
@@ -916,6 +931,22 @@ rm -f libgo/go/crypto/elliptic/p224{,_test}.go
 %patch19 -p0 -b .aarch64-async-unw-tables~
 %patch20 -p0 -b .aarch64-unwind-opt~
 %patch21 -p0 -b .rh1243366~
+%patch22 -p0 -b .rh1180633~
+%patch23 -p0 -b .rh1278872~
+%patch24 -p0 -b .pr67281~
+%patch25 -p0 -b .pr68680~
+%patch26 -p0 -b .rh1312436~
+%patch27 -p0 -b .pr53477~
+touch -r %{PATCH27} libstdc++-v3/python/libstdcxx/v6/printers.py
+%patch28 -p0 -b .rh1296211~
+%patch29 -p0 -b .rh1304449~
+%patch30 -p0 -b .s390-z13~
+%patch31 -p0 -b .rh1312850~
+%patch32 -p0 -b .pr65142~
+%patch33 -p0 -b .pr52714~
+%patch34 -p0 -b .rh1344807~
+%patch35 -p0 -b .libgomp-20160715~
+%patch36 -p0 -b .pr63293~
 
 %if 0%{?_enable_debug_packages}
 cat > split-debuginfo.sh <<\EOF
@@ -1229,7 +1260,7 @@ CC="$CC" CFLAGS="$OPT_FLAGS" \
 	--host=%{gcc_target_platform} --build=%{gcc_target_platform} --target=%{gcc_target_platform} --with-cpu=v7
 %endif
 %ifarch ppc64le
-       --with-cpu-64=power7 --with-tune-64=power8 \
+       --with-cpu-64=power8 --with-tune-64=power8 \
 %endif
 %ifarch ppc ppc64 ppc64p7
 %if 0%{?rhel} >= 7
@@ -2381,6 +2412,7 @@ fi
 %{_prefix}/lib/gcc/%{gcc_target_platform}/%{gcc_version}/include/fxsrintrin.h
 %{_prefix}/lib/gcc/%{gcc_target_platform}/%{gcc_version}/include/xsaveintrin.h
 %{_prefix}/lib/gcc/%{gcc_target_platform}/%{gcc_version}/include/xsaveoptintrin.h
+%{_prefix}/lib/gcc/%{gcc_target_platform}/%{gcc_version}/include/pkuintrin.h
 %{_prefix}/lib/gcc/%{gcc_target_platform}/%{gcc_version}/include/mm_malloc.h
 %{_prefix}/lib/gcc/%{gcc_target_platform}/%{gcc_version}/include/mm3dnow.h
 %{_prefix}/lib/gcc/%{gcc_target_platform}/%{gcc_version}/include/cpuid.h
@@ -2416,6 +2448,7 @@ fi
 %{_prefix}/lib/gcc/%{gcc_target_platform}/%{gcc_version}/include/s390intrin.h
 %{_prefix}/lib/gcc/%{gcc_target_platform}/%{gcc_version}/include/htmintrin.h
 %{_prefix}/lib/gcc/%{gcc_target_platform}/%{gcc_version}/include/htmxlintrin.h
+%{_prefix}/lib/gcc/%{gcc_target_platform}/%{gcc_version}/include/vecintrin.h
 %endif
 %{_prefix}/libexec/gcc/%{gcc_target_platform}/%{gcc_version}/collect2
 %{_prefix}/lib/gcc/%{gcc_target_platform}/%{gcc_version}/crt*.o
@@ -3357,6 +3390,45 @@ fi
 %{_prefix}/libexec/gcc/%{gcc_target_platform}/%{gcc_version}/plugin
 
 %changelog
+* Wed Aug 31 2016 Jakub Jelinek <jakub@redhat.com> 4.8.5-11
+- on aarch64 emit scheduling barriers before stack deallocation in
+  function epilogues (#1362635, PR target/63293)
+
+* Wed Aug 10 2016 Jakub Jelinek <jakub@redhat.com> 4.8.5-10
+- include vecintrin.h intrinsic header on s390 (#1182152)
+
+* Fri Jul 15 2016 Jakub Jelinek <jakub@redhat.com> 4.8.5-9
+- backport OpenMP 4.5 support to libgomp (library only; #1357060,
+  PRs libgomp/68579, libgomp/64625)
+
+* Wed Jun 15 2016 Jakub Jelinek <jakub@redhat.com> 4.8.5-8
+- fix a bug in C++ ref-to-ptr conversion (#1344807)
+- fix combiner handling of jumps on aarch64 (#1344672,
+  PR rtl-optimization/52714)
+
+* Thu Jun  9 2016 Jakub Jelinek <jakub@redhat.com> 4.8.5-7
+- ensure the timestamp on printers.py is always the same (#1344291)
+
+* Mon Jun  6 2016 Jakub Jelinek <jakub@redhat.com> 4.8.5-6
+- backport s390 z13 support (#1182152)
+- fix up -fsanitize=address on powerpc64 with 46-bit virtual address space
+  (#1312850)
+- throw exception on std::random_device::_M_getval() failure (#1262846,
+  PR libstdc++/65142, CVE-2015-5276)
+
+* Tue May 10 2016 Jakub Jelinek <jakub@redhat.com> 4.8.5-5
+- fix up libitm HTM fastpath (#1180633)
+- on ppc64le default to -mcpu=power8 instead of -mcpu=power7 (#1213268)
+- fix up size in .debug_pubnames (#1278872)
+- turn powerpc* HTM insns into memory barriers (#1282755, PR target/67281)
+- make sure to handle __builtin_alloca_with_align like alloca in
+  -fstack-protector* (#1289022, PR tree-optimization/68680)
+- improve DW_AT_abstract_origin of DW_TAG_GNU_call_site on s390 with -fPIC
+  (#1312436)
+- fix up libstdc++ pretty-printers (#1076690, PR libstdc++/53477)
+- don't pass explicit --oformat option to ld on powerpc* (#1296211)
+- backport Intel Memory Protection Keys ISA support - -mpku (#1304449)
+
 * Wed Jul 15 2015 Jakub Jelinek <jakub@redhat.com> 4.8.5-4
 - fix up basic_streambuf copy constructor and assignment operator
   (#1243366)
