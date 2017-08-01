@@ -2,7 +2,7 @@
 %global SVNREV 225304
 # Note, gcc_release must be integer, if you want to add suffixes to
 # %{release}, append them after %{gcc_release} on Release: line.
-%global gcc_release 11
+%global gcc_release 16
 %global _unpackaged_files_terminate_build 0
 %global _performance_build 1
 %global multilib_64_archs sparc64 ppc64 ppc64p7 s390x x86_64
@@ -233,6 +233,21 @@ Patch33: gcc48-pr52714.patch
 Patch34: gcc48-rh1344807.patch
 Patch35: gcc48-libgomp-20160715.patch
 Patch36: gcc48-pr63293.patch
+Patch37: gcc48-pr72863.patch
+Patch38: gcc48-pr78064.patch
+Patch39: gcc48-pr62258.patch
+Patch40: gcc48-rh1369183.patch
+Patch41: gcc48-pr68184.patch
+Patch42: gcc48-pr79439.patch
+Patch43: gcc48-pr66731.patch
+Patch44: gcc48-pr69116.patch
+Patch45: gcc48-pr72747.patch
+Patch46: gcc48-pr78796.patch
+Patch47: gcc48-pr79969.patch
+Patch48: gcc48-pr78875.patch
+Patch49: gcc48-rh1402585.patch
+Patch50: gcc48-pr70549.patch
+Patch51: gcc48-rh1457969.patch
 
 Patch1000: fastjar-0.97-segfault.patch
 Patch1001: fastjar-0.97-len1.patch
@@ -947,6 +962,21 @@ touch -r %{PATCH27} libstdc++-v3/python/libstdcxx/v6/printers.py
 %patch34 -p0 -b .rh1344807~
 %patch35 -p0 -b .libgomp-20160715~
 %patch36 -p0 -b .pr63293~
+%patch37 -p0 -b .pr72863~
+%patch38 -p0 -b .pr78064~
+%patch39 -p0 -b .pr62258~
+%patch40 -p0 -b .rh1369183~
+%patch41 -p0 -b .pr68184~
+%patch42 -p0 -b .pr79439~
+%patch43 -p0 -b .pr66731~
+%patch44 -p0 -b .pr69116~
+%patch45 -p0 -b .pr72747~
+%patch46 -p0 -b .pr78796~
+%patch47 -p0 -b .pr79969~
+%patch48 -p0 -b .pr78875~
+%patch49 -p0 -b .rh1402585~
+%patch50 -p0 -b .pr70549~
+%patch51 -p0 -b .rh1457969~
 
 %if 0%{?_enable_debug_packages}
 cat > split-debuginfo.sh <<\EOF
@@ -3390,6 +3420,41 @@ fi
 %{_prefix}/libexec/gcc/%{gcc_target_platform}/%{gcc_version}/plugin
 
 %changelog
+* Thu Jun  1 2017 Marek Polacek <polacek@redhat.com> 4.8.5-16
+- disable emitting profiling in functions marked with a special
+  attribute (#1457969)
+
+* Wed May 31 2017 Marek Polacek <polacek@redhat.com> 4.8.5-15
+- properly apply the PR70549 patch (#1349067)
+
+* Mon Mar 13 2017 Marek Polacek <polacek@redhat.com> 4.8.5-14
+- promote reloads of a PLUS to RELOAD_OTHER (#1402585)
+
+* Fri Mar 10 2017 Jakub Jelinek <jakub@redhat.com> 4.8.5-13
+- add -mstack-protector-guard={tls,global}, -mstack-protector-guard-reg=
+  and -mstack-protector-guard-offset= options on ppc* (#1415952,
+  PR target/78875)
+
+* Tue Mar  7 2017 Jakub Jelinek <jakub@redhat.com> 4.8.5-12
+- fix up std::rethrow_exception (#1375711, PR libstdc++/62258)
+- use _Unwind_GetIPInfo in __gcc_personality_v0 (#1387402, PR libgcc/78064)
+- fix vec_vsx_ld/st on ppc64le (#1389801, PR target/72863, PR target/78084)
+- fix ICE in gfc_compare_derived_types (#1369183)
+- fix EH from C++ thunks (#1427412, PR ipa/68184)
+- on ppc64{,le} emit nop after recursive call if the current function
+  is replaceable (#1420723, PR target/79439)
+- on aarch64 with -frounding-math use fnmul only with -(a*b) and not
+  with (-a)*b (#1418446, PR target/66731)
+- constrain std::valarray functions and operators (#1416214,
+  PR libstdc++/69116)
+- fix gimplification of aggregate assignments when lhs is used
+  (#1396298, PR middle-end/72747, PR c/78408)
+- fix aarch64 TLS with -mcmodel=large (#1389276, PR target/78796)
+- fix aarch64 reloading of floating point constants into general purpose
+  registers (#1349067, PR target/70549)
+- fix DW_AT_decl_line on DW_TAG_enumeration_type for C enumeration
+  definitions following forward declarations (#1423460, PR c/79969)
+
 * Wed Aug 31 2016 Jakub Jelinek <jakub@redhat.com> 4.8.5-11
 - on aarch64 emit scheduling barriers before stack deallocation in
   function epilogues (#1362635, PR target/63293)
