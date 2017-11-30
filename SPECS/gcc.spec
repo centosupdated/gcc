@@ -79,7 +79,7 @@ Name: gcc
 %global gcc_version 4.8.5
 %endif
 Version: 4.8.5
-Release: %{gcc_release}%{?dist}
+Release: %{gcc_release}%{?dist}.1
 %if "%{version}" != "%{gcc_version}"
 %define gcc_provides %{gcc_version}-16%{?dist}
 %endif
@@ -248,6 +248,7 @@ Patch48: gcc48-pr78875.patch
 Patch49: gcc48-rh1402585.patch
 Patch50: gcc48-pr70549.patch
 Patch51: gcc48-rh1457969.patch
+Patch53: gcc48-rh1487434.patch
 
 Patch1000: fastjar-0.97-segfault.patch
 Patch1001: fastjar-0.97-len1.patch
@@ -977,6 +978,7 @@ touch -r %{PATCH27} libstdc++-v3/python/libstdcxx/v6/printers.py
 %patch49 -p0 -b .rh1402585~
 %patch50 -p0 -b .pr70549~
 %patch51 -p0 -b .rh1457969~
+%patch53 -p0 -b .rh1487434~
 
 %if 0%{?_enable_debug_packages}
 cat > split-debuginfo.sh <<\EOF
@@ -3420,6 +3422,9 @@ fi
 %{_prefix}/libexec/gcc/%{gcc_target_platform}/%{gcc_version}/plugin
 
 %changelog
+* Thu Sep 14 2017 Marek Polacek <polacek@redhat.com> 4.8.5-16.1
+- fix .toc alignment (#1487434)
+
 * Thu Jun  1 2017 Marek Polacek <polacek@redhat.com> 4.8.5-16
 - disable emitting profiling in functions marked with a special
   attribute (#1457969)
