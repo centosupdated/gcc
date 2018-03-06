@@ -79,7 +79,7 @@ Name: gcc
 %global gcc_version 4.8.5
 %endif
 Version: 4.8.5
-Release: %{gcc_release}%{?dist}.1
+Release: %{gcc_release}%{?dist}.2
 %if "%{version}" != "%{gcc_version}"
 %define gcc_provides %{gcc_version}-16%{?dist}
 %endif
@@ -262,6 +262,13 @@ Patch1100: isl-%{isl_version}-aarch64-config.patch
 Patch1101: isl-%{isl_version}-ppc64le-config.patch
 
 Patch1200: cloog-%{cloog_version}-ppc64le-config.patch
+
+Patch1401: gcc48-rh1535655-1.patch
+Patch1402: gcc48-rh1535655-2.patch
+Patch1403: gcc48-rh1535655-3.patch
+Patch1404: gcc48-rh1535655-4.patch
+Patch1405: gcc48-rh1535655-5.patch
+Patch1406: gcc48-rh1535655-6.patch
 
 # On ARM EABI systems, we do want -gnueabi to be part of the
 # target triple.
@@ -1048,6 +1055,13 @@ tar xjf %{SOURCE10}
 %patch1101 -p0 -b .isl-ppc64le-config~
 
 %patch1200 -p0 -b .cloog-ppc64le-config~
+
+%patch1401 -p1 -b .retpolines-1~
+%patch1402 -p1 -b .retpolines-2~
+%patch1403 -p1 -b .retpolines-3~
+%patch1404 -p1 -b .retpolines-4~
+%patch1405 -p1 -b .retpolines-5~
+%patch1406 -p1 -b .retpolines-6~
 
 sed -i -e 's/4\.8\.5/4.8.5/' gcc/BASE-VER
 echo 'Red Hat %{version}-%{gcc_release}' > gcc/DEV-PHASE
@@ -3422,6 +3436,9 @@ fi
 %{_prefix}/libexec/gcc/%{gcc_target_platform}/%{gcc_version}/plugin
 
 %changelog
+* Wed Jan 24 2018 Jeff Law <law@redhat.com> 4.8.5-16.2
+- retpoline support for spectre mitigation (#1538487)
+
 * Thu Sep 14 2017 Marek Polacek <polacek@redhat.com> 4.8.5-16.1
 - fix .toc alignment (#1487434)
 
