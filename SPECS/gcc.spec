@@ -2,7 +2,7 @@
 %global SVNREV 225304
 # Note, gcc_release must be integer, if you want to add suffixes to
 # %{release}, append them after %{gcc_release} on Release: line.
-%global gcc_release 16
+%global gcc_release 28
 %global _unpackaged_files_terminate_build 0
 %global _performance_build 1
 %global multilib_64_archs sparc64 ppc64 ppc64p7 s390x x86_64
@@ -79,7 +79,7 @@ Name: gcc
 %global gcc_version 4.8.5
 %endif
 Version: 4.8.5
-Release: %{gcc_release}%{?dist}.2
+Release: %{gcc_release}%{?dist}
 %if "%{version}" != "%{gcc_version}"
 %define gcc_provides %{gcc_version}-16%{?dist}
 %endif
@@ -248,7 +248,20 @@ Patch48: gcc48-pr78875.patch
 Patch49: gcc48-rh1402585.patch
 Patch50: gcc48-pr70549.patch
 Patch51: gcc48-rh1457969.patch
+Patch52: gcc48-pr69644.patch
 Patch53: gcc48-rh1487434.patch
+Patch54: gcc48-rh1468546.patch
+Patch55: gcc48-rh1469384.patch
+Patch56: gcc48-rh1491395.patch
+Patch57: gcc48-rh1482762.patch
+Patch58: gcc48-pr77375.patch
+Patch59: gcc48-pr77767.patch
+Patch60: gcc48-pr78378.patch
+Patch61: gcc48-pr80129.patch
+Patch62: gcc48-pr80362.patch
+Patch63: gcc48-pr80692.patch
+Patch64: gcc48-pr82274.patch
+Patch65: gcc48-pr78416.patch
 
 Patch1000: fastjar-0.97-segfault.patch
 Patch1001: fastjar-0.97-len1.patch
@@ -262,6 +275,30 @@ Patch1100: isl-%{isl_version}-aarch64-config.patch
 Patch1101: isl-%{isl_version}-ppc64le-config.patch
 
 Patch1200: cloog-%{cloog_version}-ppc64le-config.patch
+
+Patch1301: gcc48-rh1469697-1.patch
+Patch1302: gcc48-rh1469697-2.patch
+Patch1303: gcc48-rh1469697-3.patch
+Patch1304: gcc48-rh1469697-4.patch
+Patch1305: gcc48-rh1469697-5.patch
+Patch1306: gcc48-rh1469697-6.patch
+Patch1307: gcc48-rh1469697-7.patch
+Patch1308: gcc48-rh1469697-8.patch
+Patch1309: gcc48-rh1469697-9.patch
+Patch1310: gcc48-rh1469697-10.patch
+Patch1311: gcc48-rh1469697-11.patch
+Patch1312: gcc48-rh1469697-12.patch
+Patch1313: gcc48-rh1469697-13.patch
+Patch1314: gcc48-rh1469697-14.patch
+Patch1315: gcc48-rh1469697-15.patch
+Patch1316: gcc48-rh1469697-16.patch
+Patch1317: gcc48-rh1469697-17.patch
+Patch1318: gcc48-rh1469697-18.patch
+Patch1319: gcc48-rh1469697-19.patch
+Patch1320: gcc48-rh1469697-20.patch
+Patch1321: gcc48-rh1469697-21.patch
+Patch1322: gcc48-rh1469697-22.patch
+Patch1323: gcc48-rh1469697-23.patch
 
 Patch1401: gcc48-rh1535655-1.patch
 Patch1402: gcc48-rh1535655-2.patch
@@ -985,7 +1022,20 @@ touch -r %{PATCH27} libstdc++-v3/python/libstdcxx/v6/printers.py
 %patch49 -p0 -b .rh1402585~
 %patch50 -p0 -b .pr70549~
 %patch51 -p0 -b .rh1457969~
+%patch52 -p0 -b .pr69644~
 %patch53 -p0 -b .rh1487434~
+%patch54 -p0 -b .rh1468546~
+%patch55 -p0 -b .rh1469384~
+%patch56 -p0 -b .rh1491395~
+%patch57 -p0 -b .rh1482762~
+%patch58 -p0 -b .pr77375~
+%patch59 -p0 -b .pr77767~
+%patch60 -p0 -b .pr78378~
+%patch61 -p0 -b .pr80129~
+%patch62 -p0 -b .pr80362~
+%patch63 -p0 -b .pr80692~
+%patch64 -p0 -b .pr82274~
+%patch65 -p0 -b .pr78416~
 
 %if 0%{?_enable_debug_packages}
 cat > split-debuginfo.sh <<\EOF
@@ -1055,6 +1105,30 @@ tar xjf %{SOURCE10}
 %patch1101 -p0 -b .isl-ppc64le-config~
 
 %patch1200 -p0 -b .cloog-ppc64le-config~
+
+%patch1301 -p1 -b .stack-clash-1~
+%patch1302 -p1 -b .stack-clash-2~
+%patch1303 -p1 -b .stack-clash-3~
+%patch1304 -p1 -b .stack-clash-4~
+%patch1305 -p1 -b .stack-clash-5~
+%patch1306 -p1 -b .stack-clash-6~
+%patch1307 -p1 -b .stack-clash-7~
+%patch1308 -p1 -b .stack-clash-8~
+%patch1309 -p1 -b .stack-clash-9~
+%patch1310 -p1 -b .stack-clash-10~
+%patch1311 -p1 -b .stack-clash-11~
+%patch1312 -p1 -b .stack-clash-12~
+%patch1313 -p1 -b .stack-clash-13~
+%patch1314 -p1 -b .stack-clash-14~
+%patch1315 -p1 -b .stack-clash-15~
+%patch1316 -p1 -b .stack-clash-16~
+%patch1317 -p1 -b .stack-clash-17~
+%patch1318 -p1 -b .stack-clash-18~
+%patch1319 -p1 -b .stack-clash-19~
+%patch1320 -p1 -b .stack-clash-20~
+%patch1321 -p1 -b .stack-clash-21~
+%patch1322 -p1 -b .stack-clash-22~
+%patch1323 -p1 -b .stack-clash-23~
 
 %patch1401 -p1 -b .retpolines-1~
 %patch1402 -p1 -b .retpolines-2~
@@ -2102,6 +2176,9 @@ rm -f %{buildroot}%{_prefix}/bin/%{_target_platform}-gcj || :
 rm -f %{buildroot}%{_prefix}/bin/%{_target_platform}-gcc-ar || :
 rm -f %{buildroot}%{_prefix}/bin/%{_target_platform}-gcc-nm || :
 rm -f %{buildroot}%{_prefix}/bin/%{_target_platform}-gcc-ranlib || :
+%ifarch aarch64
+rm -f %{buildroot}%{_prefix}/%{_lib}/libatomic.so*
+%endif
 
 %ifarch %{multilib_64_archs}
 # Remove libraries for the other arch on multilib arches
@@ -3436,10 +3513,61 @@ fi
 %{_prefix}/libexec/gcc/%{gcc_target_platform}/%{gcc_version}/plugin
 
 %changelog
-* Wed Jan 24 2018 Jeff Law <law@redhat.com> 4.8.5-16.2
-- retpoline support for spectre mitigation (#1538487)
+* Fri Jan 19 2018 Marek Polacek <polacek@redhat.com> 4.8.5-28
+- Minor testsuite fixes to clean up test results (#1469697)
+- retpoline support for spectre mitigation (#1535655)
 
-* Thu Sep 14 2017 Marek Polacek <polacek@redhat.com> 4.8.5-16.1
+* Thu Jan 11 2018 Marek Polacek <polacek@redhat.com> 4.8.5-27
+- bump for rebuild with RELRO enabled even for ppc64/ppc64le
+
+* Thu Jan  4 2018 Jeff Law <law@redhat.com> 4.8.5-26
+- Avoid red zone probing for zero residual dynamic allocation (#1469697)
+- Avoid bogus CFIs for probes in noreturn fucntions on x86/x86_64 (#1469697)
+
+* Tue Nov  14 2017 Jeff Law <law@redhat.com> 4.8.5-25
+- Avoid red zone probe on aarch64 (#1469697)
+
+* Mon Nov  6 2017 Jeff Law <law@redhat.com> 4.8.5-24
+- Sync gcc48-rh1469697-13 patch to upstream (#1469697)
+- Avoid probing in the red zone for noreturn functions (#1507980, #1469697)
+- Avoid infinite loop if probing interval is less than guard size (#1469697)
+- Fix debug information for large probing interval on aarch64 (#1469697)
+- Fix ICE on ppc port with large probing interval (#1469697)
+
+- rebuild to remove static relocations not known to older linkers (#1508968)
+
+* Thu Nov  2 2017 Marek Polacek <polacek@redhat.com> 4.8.5-23
+- rebuild to remove static relocations not known to older linkers (#1508968)
+
+* Thu Oct 19 2017 Marek Polacek <polacek@redhat.com> 4.8.5-22
+- fix gcc.c-torture/execute/pr80692.x
+- fix divmod expansion (PR middle-end/78416)
+
+* Wed Oct 18 2017 Marek Polacek <polacek@redhat.com> 4.8.5-21
+- fix 27_io/basic_fstream/53984.cc
+- fix for classes with bases with mutable members (PR c++/77375)
+- fix handling side-effects of parameters (PR c/77767)
+- fix combine's make_extraction (PR rtl-optimization/78378)
+- fix gimplification of const var initialization from COND_EXPR (PR c++/80129)
+- fix -A / -B to A / B folding (PR middle-end/80362)
+- fix comparison of decimal float zeroes (PR middle-end/80692)
+- fix __mulv[dt]i3 and expand_mul_overflow (PR target/82274)
+
+* Thu Oct 12 2017 Marek Polacek <polacek@redhat.com> 4.8.5-20
+- handle exceptions in basic_istream::sentry (#1469384)
+- don't run pr63354.c on ppc (#1468546)
+- ensure proxy privatization safety (#1491395)
+- fix incorrect codegen from rdseed intrinsic use (#1482762, CVE-2017-11671)
+- on aarch64, remove libatomic.so (#1465510)
+
+* Sun Oct  8 2017 Jeff Law <law@redhat.com> 4.8.5-19
+- Backport stack clash protection from upstream (#1469697)
+
+* Fri Oct  6 2017 Marek Polacek <polacek@redhat.com> 4.8.5-18
+- backport several -mprofile-kernel fixes (#1468546)
+
+* Thu Sep 14 2017 Marek Polacek <polacek@redhat.com> 4.8.5-17
+- fix -mcpu=power8 atomic expansion (#1437220, PR target/69644)
 - fix .toc alignment (#1487434)
 
 * Thu Jun  1 2017 Marek Polacek <polacek@redhat.com> 4.8.5-16
