@@ -79,7 +79,7 @@ Name: gcc
 %global gcc_version 4.8.5
 %endif
 Version: 4.8.5
-Release: %{gcc_release}%{?dist}
+Release: %{gcc_release}%{?dist}.1
 %if "%{version}" != "%{gcc_version}"
 %define gcc_provides %{gcc_version}-16%{?dist}
 %endif
@@ -306,6 +306,7 @@ Patch1403: gcc48-rh1535655-3.patch
 Patch1404: gcc48-rh1535655-4.patch
 Patch1405: gcc48-rh1535655-5.patch
 Patch1406: gcc48-rh1535655-6.patch
+Patch1407: gcc48-rh1552021.patch
 
 # On ARM EABI systems, we do want -gnueabi to be part of the
 # target triple.
@@ -1136,6 +1137,8 @@ tar xjf %{SOURCE10}
 %patch1404 -p1 -b .retpolines-4~
 %patch1405 -p1 -b .retpolines-5~
 %patch1406 -p1 -b .retpolines-6~
+%patch1407 -p0 -b .retpolines-7~
+
 
 sed -i -e 's/4\.8\.5/4.8.5/' gcc/BASE-VER
 echo 'Red Hat %{version}-%{gcc_release}' > gcc/DEV-PHASE
@@ -3513,6 +3516,9 @@ fi
 %{_prefix}/libexec/gcc/%{gcc_target_platform}/%{gcc_version}/plugin
 
 %changelog
+* Tue Mar 27 2018 Jeff Law <law@redhat.com> 4.8.5-29
+- s390 retpoline support for spectre mitigation (#1552021)
+
 * Fri Jan 19 2018 Marek Polacek <polacek@redhat.com> 4.8.5-28
 - Minor testsuite fixes to clean up test results (#1469697)
 - retpoline support for spectre mitigation (#1535655)
