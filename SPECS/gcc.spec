@@ -104,7 +104,7 @@
 Summary: Various compilers (C, C++, Objective-C, ...)
 Name: gcc
 Version: %{gcc_version}
-Release: %{gcc_release}%{?dist}.0.2
+Release: %{gcc_release}.1%{?dist}
 # libgcc, libgfortran, libgomp, libstdc++ and crtstuff have
 # GCC Runtime Exception.
 License: GPLv3+ and GPLv3+ with exceptions and GPLv2+ with exceptions and LGPLv2+ and BSD
@@ -272,6 +272,9 @@ Patch15: gcc8-rh1670535.patch
 Patch17: gcc8-libgomp-20190503.patch
 Patch18: gcc8-pr86747.patch
 Patch19: gcc8-libgomp-testsuite.patch
+Patch20: gcc8-pr91601.patch
+Patch21: gcc8-pr92775.patch
+Patch22: gcc8-pr92950.patch
 
 Patch30: gcc8-rh1668903-1.patch
 Patch31: gcc8-rh1668903-2.patch
@@ -849,6 +852,9 @@ to NVidia PTX capable devices if available.
 %patch17 -p0 -b .libgomp-20190503~
 %patch18 -p0 -b .pr86747~
 %patch19 -p0 -b .libgomp-testsuite~
+%patch20 -p0 -b .pr91601~
+%patch21 -p0 -b .pr92775~
+%patch22 -p0 -b .pr92950~
 
 %patch30 -p0 -b .rh1668903-1~
 %patch31 -p0 -b .rh1668903-2~
@@ -3165,6 +3171,12 @@ fi
 %endif
 
 %changelog
+* Tue May 12 2020 Marek Polacek <polacek@redhat.com> 8.3.1-5.1
+- consider negative edges in cycle detection (#1817991, PR gcov-profile/91601)
+- fix Fortran debug info for arrays with descriptors (#1655624,
+  PR fortran/92775)
+- fix wrong code emitted for movv1qi on s390x (#1784758, PR target/92950)
+
 * Thu Nov 21 2019 Marek Polacek <polacek@redhat.com> 8.3.1-5
 - update from Fedora gcc-8.3.1-5 (#1747157)
 - use unspec_volatile for darn (PR target/91481, #1760205, CVE-2019-15847)
