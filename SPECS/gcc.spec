@@ -2,11 +2,11 @@
 %global SVNREV 225304
 # Note, gcc_release must be integer, if you want to add suffixes to
 # %{release}, append them after %{gcc_release} on Release: line.
-%global gcc_release 39
+%global gcc_release 44
 %global _unpackaged_files_terminate_build 0
 %global _performance_build 1
 %global multilib_64_archs sparc64 ppc64 ppc64p7 s390x x86_64
-%ifarch %{ix86} x86_64 ia64 ppc ppc64 ppc64le ppc64p7 alpha aarch64 %{arm}
+%ifarch %{ix86} x86_64 ia64 ppc ppc64 ppc64le ppc64p7 alpha aarch64
 %global build_ada 1
 %else
 %global build_ada 0
@@ -278,6 +278,10 @@ Patch78: gcc48-pr63567-2.patch
 Patch79: gcc48-rh1614326.patch
 Patch80: gcc48-pr60784.patch
 Patch81: gcc48-pr53658.patch
+Patch82: gcc48-aarch64-pauth.patch
+Patch83: gcc48-rh1740539.patch
+Patch84: gcc48-pr92950.patch
+Patch85: gcc48-pr93272.patch
 
 Patch1000: fastjar-0.97-segfault.patch
 Patch1001: fastjar-0.97-len1.patch
@@ -1079,6 +1083,10 @@ touch -r %{PATCH27} libstdc++-v3/python/libstdcxx/v6/printers.py
 %patch79 -p0 -b .rh1614326~
 %patch80 -p0 -b .pr60784~
 %patch81 -p0 -b .pr53658~
+%patch82 -p0 -b .aarch64-pauth~
+%patch83 -p0 -b .rh1740539~
+%patch84 -p0 -b .pr92950~
+%patch85 -p0 -b .pr93272~
 
 %if 0%{?_enable_debug_packages}
 cat > split-debuginfo.sh <<\EOF
@@ -3568,6 +3576,23 @@ fi
 %{_prefix}/libexec/gcc/%{gcc_target_platform}/%{gcc_version}/plugin
 
 %changelog
+* Wed Mar 25 2020 Marek Polacek <polacek@redhat.com> 4.8.5-44
+- fix pr92950.c test (#1784759)
+
+* Tue Mar 24 2020 Marek Polacek <polacek@redhat.com> 4.8.5-43
+- fix wrong code emitted for movv1qi on s390x (#1784759)
+- fix wrong code with EH due to a bug in LRA (#1800526)
+
+* Mon Jan 13 2020 Marek Polacek <polacek@redhat.com> 4.8.5-42
+- avoid folding shifts of vector types (#1740539)
+
+* Fri Dec  6 2019 Marek Polacek <polacek@redhat.com> 4.8.5-41
+- backport ARMv8.3 pointer authentication patches (#1769573)
+
+* Tue Jul 23 2019 Marek Polacek <polacek@redhat.com> 4.8.5-40
+- fix ICE with lambda in NSDMI (PR c++/66585, #1713056)
+- revert the change
+
 * Tue Feb 26 2019 Marek Polacek <polacek@redhat.com> 4.8.5-39
 - fix pr63567-2.c and pr63567-4.c
 
