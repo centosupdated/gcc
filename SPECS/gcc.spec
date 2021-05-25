@@ -1,10 +1,10 @@
-%global DATE 20210423
-%global gitrev 81036e6dfb5dac2e9186f0071f7f2048e81e65fa
-%global gcc_version 8.4.1
+%global DATE 20210514
+%global gitrev a3253c88425835d5b339d6998a1110a66ccd8b44
+%global gcc_version 8.5.0
 %global gcc_major 8
 # Note, gcc_release must be integer, if you want to add suffixes to
 # %%{release}, append them after %%{gcc_release} on Release: line.
-%global gcc_release 2
+%global gcc_release 1
 %global nvptx_tools_gitrev c28050f60193b3b95a18866a96f03334e874e78f
 %global nvptx_newlib_gitrev aadc8eb0ec43b7cd0dd2dfb484bae63c8b05ef24
 %global _unpackaged_files_terminate_build 0
@@ -104,7 +104,7 @@
 Summary: Various compilers (C, C++, Objective-C, ...)
 Name: gcc
 Version: %{gcc_version}
-Release: %{gcc_release}.1%{?dist}
+Release: %{gcc_release}%{?dist}
 # libgcc, libgfortran, libgomp, libstdc++ and crtstuff have
 # GCC Runtime Exception.
 License: GPLv3+ and GPLv3+ with exceptions and GPLv2+ with exceptions and LGPLv2+ and BSD
@@ -3166,6 +3166,10 @@ fi
 %endif
 
 %changelog
+* Fri May 14 2021 Marek Polacek <polacek@redhat.com> 8.5.0-1
+- update from GCC 8.5 release (#1946758)
+- this includes a fix for PR target/87839 (#1958295)
+
 * Mon Apr 26 2021 Marek Polacek <polacek@redhat.com> 8.4.1-2.1
 - remove support for demangling GCC 2.x era mangling schemes (#1668394)
 
