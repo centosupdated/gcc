@@ -4,7 +4,7 @@
 %global gcc_major 8
 # Note, gcc_release must be integer, if you want to add suffixes to
 # %%{release}, append them after %%{gcc_release} on Release: line.
-%global gcc_release 1
+%global gcc_release 2
 %global nvptx_tools_gitrev c28050f60193b3b95a18866a96f03334e874e78f
 %global nvptx_newlib_gitrev aadc8eb0ec43b7cd0dd2dfb484bae63c8b05ef24
 %global _unpackaged_files_terminate_build 0
@@ -273,6 +273,8 @@ Patch15: gcc8-rh1670535.patch
 Patch16: gcc8-libgomp-20190503.patch
 Patch17: gcc8-libgomp-testsuite.patch
 Patch18: gcc8-remove-old-demangle.patch
+Patch19: gcc8-rh1960701.patch
+Patch20: gcc8-pr100797.patch
 
 Patch30: gcc8-rh1668903-1.patch
 Patch31: gcc8-rh1668903-2.patch
@@ -850,6 +852,8 @@ to NVidia PTX capable devices if available.
 %patch16 -p0 -b .libgomp-20190503~
 %patch17 -p0 -b .libgomp-testsuite~
 %patch18 -p0 -b .demangle~
+%patch19 -p0 -b .rh1960701~
+%patch20 -p0 -b .pr100797~
 
 %patch30 -p0 -b .rh1668903-1~
 %patch31 -p0 -b .rh1668903-2~
@@ -3166,6 +3170,10 @@ fi
 %endif
 
 %changelog
+* Tue Jun  1 2021 Marek Polacek <polacek@redhat.com> 8.5.0-2
+- revert upstream PR85873 gcc-8 fix, apply the fix from gcc-9 (#1960701)
+- fix 'this' adjustment for devirtualized call (PR c++/100797, #1965951)
+
 * Fri May 14 2021 Marek Polacek <polacek@redhat.com> 8.5.0-1
 - update from GCC 8.5 release (#1946758)
 - this includes a fix for PR target/87839 (#1958295)
