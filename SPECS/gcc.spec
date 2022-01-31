@@ -4,7 +4,7 @@
 %global gcc_major 8
 # Note, gcc_release must be integer, if you want to add suffixes to
 # %%{release}, append them after %%{gcc_release} on Release: line.
-%global gcc_release 8
+%global gcc_release 10
 %global nvptx_tools_gitrev c28050f60193b3b95a18866a96f03334e874e78f
 %global nvptx_newlib_gitrev aadc8eb0ec43b7cd0dd2dfb484bae63c8b05ef24
 %global _unpackaged_files_terminate_build 0
@@ -283,6 +283,7 @@ Patch22: gcc8-Wbidi-chars.patch
 Patch23: gcc8-pr96796.patch
 Patch24: gcc8-pch-tweaks.patch
 Patch25: gcc8-aarch64-mtune-neoverse-512tvb.patch
+Patch26: gcc8-rh2028609.patch
 
 Patch30: gcc8-rh1668903-1.patch
 Patch31: gcc8-rh1668903-2.patch
@@ -867,6 +868,7 @@ to NVidia PTX capable devices if available.
 %patch23 -p1 -b .pr96796~
 %patch24 -p1 -b .pch-tweaks~
 %patch25 -p1 -b .neoverse~
+%patch26 -p1 -b .rh2028609~
 
 %patch30 -p0 -b .rh1668903-1~
 %patch31 -p0 -b .rh1668903-2~
@@ -3183,6 +3185,12 @@ fi
 %endif
 
 %changelog
+* Thu Jan 27 2022 Marek Polacek <polacek@redhat.com> 8.5.0-10
+- fix typo in the cprop_hardreg patch (#2028609)
+
+* Mon Jan 24 2022 Marek Polacek <polacek@redhat.com> 8.5.0-9
+- apply cprop_hardreg fix for narrow mode != lowpart targets (#2028609)
+
 * Mon Jan 24 2022 Marek Polacek <polacek@redhat.com> 8.5.0-8
 - aarch64: Add -mtune=neoverse-512tvb (#1845932)
 
