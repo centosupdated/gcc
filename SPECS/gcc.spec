@@ -1,10 +1,10 @@
-%global DATE 20211019
-%global gitrev 0990a48aaf68b56a3737fdb290328df1da9095cc
+%global DATE 20211203
+%global gitrev e41308252e835ddedcabfd4a98240080c6583a43
 %global gcc_version 11.2.1
 %global gcc_major 11
 # Note, gcc_release must be integer, if you want to add suffixes to
 # %%{release}, append them after %%{gcc_release} on Release: line.
-%global gcc_release 6
+%global gcc_release 7
 %global nvptx_tools_gitrev 5f6f343a302d620b0868edab376c00b15741e39e
 %global newlib_cygwin_gitrev 50e2a63b04bdd018484605fbb954fd1bd5147fa0
 %global _unpackaged_files_terminate_build 0
@@ -115,10 +115,29 @@
 %ifarch x86_64
 %global multilib_32_arch i686
 %endif
+
+# Use "--without annobin-plugin" to disable the building of the annobin plugin for GCC.
+%bcond_without annobin_plugin
+
+# Use "--without tests" to disable the testsuite.
+# Not technically needed for building the annobin plugin, but this has been added
+# because not running the testsuites makes building the gcc rpms a *lot* faster.
+%bcond_without tests
+
+# The next line has been stolen from redhat-rpm-config.spec.
+# We install the version info into a file in this directory, rather than
+# gcc's plugin directory, because there is no reliable way for redhat-rpm-config
+# to determine the name of gcc's plugin directory.
+# FIXME: We need a way to cope if more than one version of gcc is installed.
+%global rrcdir /usr/lib/rpm/redhat
+
+# A file that records information about the built gcc-annobin plugin.
+%global gver %{rrcdir}/gcc-annobin-plugin-version-info
+
 Summary: Various compilers (C, C++, Objective-C, ...)
 Name: gcc
 Version: %{gcc_version}
-Release: %{gcc_release}.1%{?dist}
+Release: %{gcc_release}.4%{?dist}
 # libgcc, libgfortran, libgomp, libstdc++ and crtstuff have
 # GCC Runtime Exception.
 License: GPLv3+ and GPLv3+ with exceptions and GPLv2+ with exceptions and LGPLv2+ and BSD
@@ -205,6 +224,14 @@ BuildRequires: libunwind >= 0.98
 BuildRequires: doxygen >= 1.7.1
 BuildRequires: graphviz, dblatex, texlive-collection-latex, docbook5-style-xsl
 %endif
+
+%if %{with annobin_plugin}
+# Starting with release 10.01 annobin fixed a bug in its configure scripts which prevented them from working with a built but not installed compiler
+BuildRequires: annobin >= 10.01
+# See The %%install phase for why we need xz.
+BuildRequires: xz
+%endif
+
 Requires: cpp = %{version}-%{release}
 # Need .eh_frame ld optimizations
 # Need proper visibility support
@@ -268,8 +295,9 @@ Patch12: gcc11-d-shared-libphobos.patch
 Patch14: gcc11-libgcc-link.patch
 Patch15: gcc11-pr101786.patch
 Patch16: gcc11-stringify-__VA_OPT__.patch
-Patch17: gcc11-pr102642.patch
+Patch17: gcc11-stringify-__VA_OPT__-2.patch
 Patch18: gcc11-Wbidi-chars.patch
+Patch19: gcc11-dg-ice-fixes.patch
 
 Patch100: gcc11-fortran-fdec-duplicates.patch
 Patch101: gcc11-fortran-flogical-as-integer.patch
@@ -795,8 +823,9 @@ to NVidia PTX capable devices if available.
 %patch14 -p0 -b .libgcc-link~
 %patch15 -p0 -b .pr101786~
 %patch16 -p0 -b .stringify-__VA_OPT__~
-%patch17 -p0 -b .pr102642~
+%patch17 -p0 -b .stringify-__VA_OPT__-2~
 %patch18 -p1 -b .bidi~
+%patch19 -p1 -b .ice~
 
 %if 0%{?rhel} >= 9
 %patch100 -p1 -b .fortran-fdec-duplicates~
@@ -1204,6 +1233,82 @@ done)
 
 rm -f rpm.doc/changelogs/gcc/ChangeLog.[1-9]
 find rpm.doc -name \*ChangeLog\* | xargs bzip2 -9
+
+%if %{with annobin_plugin}
+# Get the annobin sources.  Note these are not added to the rpm as SOURCE4
+# because if they were the build phase would try to include them as part of
+# gcc itself, and this causes problems.  Instead we locate the sources in
+# the buildroot.  They should have been put there when annobin was installed.
+
+pushd %{_builddir}
+
+%global annobin_source_dir %{_usrsrc}/annobin
+
+if [ -d %{annobin_source_dir} ]
+then
+    # Unpack the sources.
+    echo "Unpacking annobin sources"
+    rm -fr annobin-*
+    tar xvf %{annobin_source_dir}/latest-annobin.tar.xz
+else
+    echo "Unable to locate annobin sources (expected to find: %{annobin_source_dir}/latest-annobin.tar.xz)"
+    echo "These should be provided by installing the annobin-plugin-gcc package"
+    exit 1
+fi
+
+# Setting this as a local symbol because using %%global does not appear to work.
+annobin_dir=$(find . -maxdepth 1 -type d -name "annobin*")
+
+# Now build the annobin plugin using the just built compiler.
+echo "annobin directory = ${annobin_dir}"
+cd ${annobin_dir}
+
+# Work out where this version of gcc stores its plugins.
+%global ANNOBIN_GCC_PLUGIN_DIR  %{_prefix}/lib/gcc/%{gcc_target_platform}/%{gcc_major}/plugin
+
+CONFIG_ARGS="--quiet"
+CONFIG_ARGS="$CONFIG_ARGS --with-gcc-plugin-dir=%{ANNOBIN_GCC_PLUGIN_DIR}"
+CONFIG_ARGS="$CONFIG_ARGS --without-annocheck"
+CONFIG_ARGS="$CONFIG_ARGS --without-tests"
+
+comp_dir="%{_builddir}/gcc-%{version}-%{DATE}/obj-%{gcc_target_platform}/gcc/"
+ccompiler="%{_builddir}/gcc-%{version}-%{DATE}/obj-%{gcc_target_platform}/gcc/xgcc -B $comp_dir"
+cxxcompiler="%{_builddir}/gcc-%{version}-%{DATE}/obj-%{gcc_target_platform}/gcc/xg++ -B $comp_dir"
+
+comp_flags="%build_cflags"
+comp_flags="$comp_flags -I %{_builddir}/gcc-%{version}-%{DATE}/gcc"
+comp_flags="$comp_flags -I %{_builddir}/gcc-%{version}-%{DATE}/obj-%{gcc_target_platform}/gcc/"
+comp_flags="$comp_flags -I %{_builddir}/gcc-%{version}-%{DATE}/obj-%{gcc_target_platform}/%{gcc_target_platform}/libstdc++-v3/include"
+comp_flags="$comp_flags -I %{_builddir}/gcc-%{version}-%{DATE}/obj-%{gcc_target_platform}/%{gcc_target_platform}/libstdc++-v3/include/%{gcc_target_platform}"
+comp_flags="$comp_flags -I %{_builddir}/gcc-%{version}-%{DATE}/libstdc++-v3/libsupc++"
+comp_flags="$comp_flags -I %{_builddir}/gcc-%{version}-%{DATE}/include"
+comp_flags="$comp_flags -I %{_builddir}/gcc-%{version}-%{DATE}/libcpp/include"
+
+ld_flags="%build_ldflags"
+ld_flags="$ld_flags -L%{_builddir}/gcc-%{version}-%{DATE}/obj-%{gcc_target_platform}/libstdc++-v3/.libs"
+ld_flags="$ld_flags -L%{_builddir}/gcc-%{version}-%{DATE}/obj-%{gcc_target_platform}/%{gcc_target_platform}/libstdc++-v3/.libs"
+ld_flags="$ld_flags -L%{_builddir}/gcc-%{version}-%{DATE}/obj-%{gcc_target_platform}/%{gcc_target_platform}/libstdc++-v3/src/.libs"
+ld_flags="$ld_flags -L%{_builddir}/gcc-%{version}-%{DATE}/obj-%{gcc_target_platform}/libstdc++-v3/libsupc++/.libs"
+ld_flags="$ld_flags -L%{_builddir}/gcc-%{version}-%{DATE}/obj-%{gcc_target_platform}/%{gcc_target_platform}/libstdc++-v3/libsupc++/.libs"
+ld_flags="$ld_flags -L%{_builddir}/gcc-%{version}-%{DATE}/obj-%{gcc_target_platform}/%{gcc_target_platform}/libgcc/.libs"
+ld_flags="$ld_flags -Wl,-rpath,/usr/%{_lib}"
+
+# libtool works with CFLAGS but ignores LDFLAGS, so we have to combine them.
+comp_flags="$comp_flags $ld_flags"
+
+echo "Configuring the annobin plugin"
+CC="${ccompiler}" CFLAGS="${comp_flags}" \
+  CXX="${cxxcompiler}" CXXFLAGS="${comp_flags}" \
+  LDFLAGS="${ld_flags}" \
+  ./configure ${CONFIG_ARGS}  || cat config.log
+
+echo "Building the annobin plugin"
+make
+
+echo "Annobin plugin build complete"
+popd
+# endif for %{with annobin_plugin}
+%endif
 
 %install
 rm -rf %{buildroot}
@@ -2001,6 +2106,74 @@ echo gcc-%{version}-%{release}.%{_arch} > $FULLPATH/rpmver
 ln -s ../../libexec/gcc/%{gcc_target_platform}/%{gcc_major}/liblto_plugin.so \
   %{buildroot}%{_libdir}/bfd-plugins/
 
+%if %{with annobin_plugin}
+
+# Rename the plugin to gcc-annobin.
+mkdir -p %{buildroot}%{ANNOBIN_GCC_PLUGIN_DIR}
+pushd    %{buildroot}%{ANNOBIN_GCC_PLUGIN_DIR}
+
+annobin_dir=$(find %{_builddir} -maxdepth 1 -type d -name "annobin*")
+echo "annobin directory = ${annobin_dir}"
+
+cp ${annobin_dir}/gcc-plugin/.libs/annobin.so.0.0.0 gcc-annobin.so.0.0.0
+# Compress the plugin so that it cannot be stripped or examined by check-rpath.
+# The problem with check-rpath is that the plugin contains a path to the built
+# but not installed version of the libstdc++ library, and this is insecure.
+# In practice this is not a problem as the plugin does not load the library, but
+# there is no way to tell check-rpath this fact.
+xz -9 gcc-annobin.so.0.0.0
+
+rm -f gcc-annobin.so.0 gcc-annobin.so
+ln -s gcc-annobin.so.0.0.0 gcc-annobin.so.0
+ln -s gcc-annobin.so.0.0.0 gcc-annobin.so
+
+# Record information about the version of the compiler that built the plugin.
+#
+# Note - we cannot just store %%{gcc_version} and %%{gcc_release} as sometimes
+# the gcc rpm version changes without the NVR being altered.  See BZ #2030671
+# for more discussion on this.
+#
+# Note that when performing a scratch build %%{release} will not contain
+# a distribution tag.  Ie it would be "1-7" rather than "1-7.fc36".  This means
+# that if a scratch build is installed, eg into a mock chroot, then the logic
+# in redhat-rpm-config's redhat-annobin-plugin-select.sh script will always
+# select the gcc built plugin no matter what.  (Since the version string for
+# the gcc built plugin can never match the version string for the annobin
+# built plugin, as the annobin version string always includes a distribution
+# tag).  Sadly this is unavoidable.
+
+mkdir -p %{buildroot}%{rrcdir}
+echo "%{version}-%{release}" >  %{buildroot}%{gver}
+
+# Provide a more complete version information string on the second line.
+# This is not used by the comparison logic in the redhat-annobin-plugin-select.sh
+# script, but it does make the file more useful to humans.
+echo "%{ANNOBIN_GCC_PLUGIN_DIR}/gcc-annobin.so.0.0.0 was built by gcc version %{gcc_version}-%{gcc_release} from the ${annobin_dir} sources" >> %{buildroot}%{gver}
+popd
+# endif for %{with annobin_plugin}
+%endif
+
+%if %{with annobin_plugin}
+%post
+pushd %{ANNOBIN_GCC_PLUGIN_DIR} > /dev/null
+# Uncompress the annobin plugin now that the %%install phase is over.
+xz -d gcc-annobin.so.0.0.0.xz
+rm -f gcc-annobin.so.0 gcc-annobin.so
+ln -s gcc-annobin.so.0.0.0 gcc-annobin.so.0
+ln -s gcc-annobin.so.0.0.0 gcc-annobin.so
+popd > /dev/null
+%endif
+
+%if %{with annobin_plugin}
+%preun
+pushd %{ANNOBIN_GCC_PLUGIN_DIR} > /dev/null
+# Compress the annobin plugin before it is removed.  This avoids a warning from rpm.
+rm -f gcc-annobin.so.0 gcc-annobin.so
+xz -9 gcc-annobin.so.0.0.0
+popd > /dev/null
+%endif
+
+%if %{with tests}
 %check
 cd obj-%{gcc_target_platform}
 
@@ -2052,6 +2225,9 @@ done
 tar cf - testlogs-%{_target_platform}-%{version}-%{release} | xz -9e \
   | uuencode testlogs-%{_target_platform}.tar.xz || :
 rm -rf testlogs-%{_target_platform}-%{version}-%{release}
+
+# endif for the if {with tests} above.
+%endif
 
 %post go
 %{_sbindir}/update-alternatives --install \
@@ -2119,6 +2295,10 @@ end
 %ldconfig_scriptlets -n libgo
 
 %files -f %{name}.lang
+%if %{with annobin_plugin}
+%{ANNOBIN_GCC_PLUGIN_DIR}
+%{gver}
+%endif
 %{_prefix}/bin/cc
 %{_prefix}/bin/c89
 %{_prefix}/bin/c99
@@ -3145,6 +3325,45 @@ end
 %endif
 
 %changelog
+* Fri Jan  7 2022 Marek Polacek <polacek@redhat.com> 11.2.1-7.4
+- update annobin plugin patch (#2030667)
+
+* Tue Jan  4 2022 Marek Polacek <polacek@redhat.com> 11.2.1-7.3
+- fix dg-ice tests (#1996047)
+
+* Tue Jan  4 2022 Marek Polacek <polacek@redhat.com> 11.2.1-7.2
+- update annobin plugin patch (#2030667)
+
+* Thu Dec 16 2021 Marek Polacek <polacek@redhat.com> 11.2.1-7.1
+- build annobin plugin (patch by Nick Clifton) (#2030667)
+
+* Tue Dec  7 2021 Marek Polacek <polacek@redhat.com> 11.2.1-7
+- update from releases/gcc-11-branch (#1996858)
+  - PRs ada/100486, c++/70796, c++/92746, c++/93286, c++/94490, c++/102642,
+	c++/102786, debug/101378, debug/103046, debug/103315, fortran/87711,
+	fortran/87851, fortran/97896, fortran/99061, fortran/99348,
+	fortran/102521, fortran/102685, fortran/102715, fortran/102745,
+	fortran/102816, fortran/102817, fortran/102917, fortran/103137,
+	fortran/103138, fortran/103392, gcov-profile/100520, ipa/102714,
+	ipa/102762, ipa/103052, ipa/103246, ipa/103267, libstdc++/96416,
+	libstdc++/98421, libstdc++/100117, libstdc++/100153, libstdc++/100748,
+	libstdc++/101571, libstdc++/101608, libstdc++/102894,
+	libstdc++/103022, libstdc++/103086, libstdc++/103133,
+	libstdc++/103240, libstdc++/103381, middle-end/64888,
+	middle-end/101480, middle-end/102431, middle-end/102518,
+	middle-end/103059, middle-end/103181, middle-end/103248,
+	middle-end/103384, preprocessor/103130, rtl-optimization/102356,
+	rtl-optimization/102842, target/101985, target/102976, target/102991,
+	target/103205, target/103274, target/103275, testsuite/102690,
+	tree-optimization/100393, tree-optimization/102139,
+	tree-optimization/102505, tree-optimization/102572,
+	tree-optimization/102788, tree-optimization/102789,
+	tree-optimization/102798, tree-optimization/102970,
+	tree-optimization/103192, tree-optimization/103204,
+	tree-optimization/103237, tree-optimization/103255,
+	tree-optimization/103435
+- fix up #__VA_OPT__ handling (PR preprocessor/103415)
+
 * Mon Nov 29 2021 Marek Polacek <polacek@redhat.com> 11.2.1-6.1
 - add -Wbidi-chars patch (#2008393)
 
