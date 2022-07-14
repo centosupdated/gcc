@@ -4,7 +4,7 @@
 %global gcc_major 8
 # Note, gcc_release must be integer, if you want to add suffixes to
 # %%{release}, append them after %%{gcc_release} on Release: line.
-%global gcc_release 13
+%global gcc_release 14
 %global nvptx_tools_gitrev c28050f60193b3b95a18866a96f03334e874e78f
 %global nvptx_newlib_gitrev aadc8eb0ec43b7cd0dd2dfb484bae63c8b05ef24
 %global _unpackaged_files_terminate_build 0
@@ -285,6 +285,7 @@ Patch24: gcc8-pch-tweaks.patch
 Patch25: gcc8-aarch64-mtune-neoverse-512tvb.patch
 Patch26: gcc8-rh2028609.patch
 Patch27: gcc8-libgfortran-default-values.patch
+Patch28: gcc8-rh2001788.patch
 
 Patch30: gcc8-rh1668903-1.patch
 Patch31: gcc8-rh1668903-2.patch
@@ -890,6 +891,7 @@ so that there cannot be any synchronization problems.
 %patch25 -p1 -b .neoverse~
 %patch26 -p1 -b .rh2028609~
 %patch27 -p1 -b .libgfortran-default~
+%patch28 -p1 -b .rh2001788~
 
 %patch30 -p0 -b .rh1668903-1~
 %patch31 -p0 -b .rh1668903-2~
@@ -3301,6 +3303,9 @@ fi
 %{ANNOBIN_GCC_PLUGIN_DIR}/gcc-annobin.so.0.0.0
 
 %changelog
+* Fri Jul  8 2022 Jonathan Wakely <jwakely@redhat.com> 8.5.0-14
+- backport std::regex check for invalid range (#2001788)
+
 * Wed Apr 20 2022 Marek Polacek <polacek@redhat.com> 8.5.0-13
 - require docbook-style-xsl instead of docbook5-style-xsl (#2073888)
 - backport Default widths with -fdec-format-defaults patch (#2074614)
