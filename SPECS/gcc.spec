@@ -4,7 +4,7 @@
 %global gcc_major 8
 # Note, gcc_release must be integer, if you want to add suffixes to
 # %%{release}, append them after %%{gcc_release} on Release: line.
-%global gcc_release 17
+%global gcc_release 18
 %global nvptx_tools_gitrev c28050f60193b3b95a18866a96f03334e874e78f
 %global nvptx_newlib_gitrev aadc8eb0ec43b7cd0dd2dfb484bae63c8b05ef24
 %global _unpackaged_files_terminate_build 0
@@ -297,6 +297,7 @@ Patch36: gcc8-harden-4.patch
 Patch37: gcc8-pr105502.patch
 Patch38: gcc8-pr99536.patch
 Patch39: gcc8-libstdc++-make_shared.patch
+Patch40: gcc8-rh2137448.patch
 
 Patch1000: nvptx-tools-no-ptxas.patch
 Patch1001: nvptx-tools-build.patch
@@ -911,6 +912,7 @@ so that there cannot be any synchronization problems.
 %patch37 -p1 -b .pr105502~
 %patch38 -p1 -b .pr99536~
 %patch39 -p1 -b .make_shared~
+%patch40 -p1 -b .rh2137448~
 
 cd nvptx-tools-%{nvptx_tools_gitrev}
 %patch1000 -p1 -b .nvptx-tools-no-ptxas~
@@ -3318,6 +3320,9 @@ fi
 %{ANNOBIN_GCC_PLUGIN_DIR}/gcc-annobin.so.0.0.0
 
 %changelog
+* Tue Dec  6 2022 Marek Polacek <polacek@redhat.com> 8.5.0-18
+- fix strlen range with a flexible member array (#2137448)
+
 * Mon Oct  3 2022 Marek Polacek <polacek@redhat.com> 8.5.0-17
 - fix deserialization for std::normal_distribution (#2130392,
   PR libstdc++/105502)
